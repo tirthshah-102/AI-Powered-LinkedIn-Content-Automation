@@ -1,0 +1,231 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7,
+              "triggerAtMinute": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "90538331-f4ba-4a6d-9487-be1ff8555c7a",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d3892f41-3609-4b08-b325-990723a8f968",
+              "name": "role",
+              "value": "Bsc Information Technology Student ",
+              "type": "string"
+            },
+            {
+              "id": "048ccd6a-c108-4c9f-a5e0-93072eaeadc7",
+              "name": "goal",
+              "value": "Grow Linkdin and build personal brand",
+              "type": "string"
+            },
+            {
+              "id": "329082d4-e483-4249-bce2-8af3c25769fb",
+              "name": "skills",
+              "value": "Python, java, JavaScript, Node.js, Flutter, TensorFlow, Mongodb ",
+              "type": "string"
+            },
+            {
+              "id": "5b23936a-5974-4491-b4a0-745dcf0126bf",
+              "name": "project",
+              "value": "Pneumonia Detection, Step2Win, AI Legislative Analyzer",
+              "type": "string"
+            },
+            {
+              "id": "a175444d-c535-4ae7-94c2-54ba61415e3d",
+              "name": "content_topics",
+              "value": "AI, Machine Learning, Coding Journey, Projects",
+              "type": "string"
+            },
+            {
+              "id": "0e4dba03-0388-4730-a5d6-75035c30d359",
+              "name": "audience",
+              "value": "Students, Recruiters, Developers",
+              "type": "string"
+            },
+            {
+              "id": "768914d0-2cad-4a52-a177-96ab343d3304",
+              "name": "content_style",
+              "value": "Professional, Educational",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        -128
+      ],
+      "id": "10907bfd-2ace-4c16-8dcc-f611756c54aa",
+      "name": "Profile Context"
+    },
+    {
+      "parameters": {
+        "url": "https://hn.algolia.com/api/v1/search_by_date?query=artificial+intelligence",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        64
+      ],
+      "id": "f518ae3d-fc50-4080-8c84-83b6814ae646",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are my personal LinkedIn content strategist.\n\nProfile Context:\n{{$node[\"Profile Context\"].json}}\n\nGenerate ONE LinkedIn post for today.\n\nRequirements:\n\n- Choose topic automatically based on my profile, interests, projects and current tech trends.\n- Focus on:\nAI\nSoftware Development\nFull Stack\nPython\nCareer Growth\nStudent Journey\nProjects\nTech Learning\n\nWriting style:\n\n- Sound like a real Computer Science student.\n- Professional and natural.\n- Short paragraphs.\n- Human tone.\n- No fake stories.\n- No corporate language.\n- No motivational cringe.\n- No overexplaining.\n\nRules:\n\n- 120–170 words\n- Start directly with a strong first line\n- End with one question to increase engagement\n- Maximum 5 hashtags\n- No emojis or maximum 1 if needed\n\nIMPORTANT:\n\nOutput ONLY the final LinkedIn post.\n\nDo NOT write:\nTitle:\nLinkedIn Post:\nTopic:\nReason:\nExplanation:",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        656,
+        -128
+      ],
+      "id": "a73a1c5b-7dd1-49b5-800c-c8ad0a0d21ad",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        576,
+        240
+      ],
+      "id": "c2c68925-fc92-4ad7-a859-d821250bf721",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8boM7rKlG5WvDk99",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "2072584986",
+        "text": "={{$json.output}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        0
+      ],
+      "id": "c122adb2-8ce9-4306-afc4-756e1bc4471f",
+      "name": "Send a text message",
+      "webhookId": "6ca6b8cd-cadf-48b4-b296-545cc1697c7c",
+      "credentials": {
+        "telegramApi": {
+          "id": "mLk0sW7cvSkcPrl0",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Profile Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profile Context": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "21f0d977-56eb-442f-a51e-109c7531588b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7408bc8261203725986958449a6db67f35a5e56831f3d18a2db19121ae2b5fab"
+  },
+  "id": "vV897TV2Fdzb9mhg",
+  "tags": []
+}

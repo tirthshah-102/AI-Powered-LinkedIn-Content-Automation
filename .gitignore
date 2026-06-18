@@ -1,0 +1,14 @@
+# Credentials and private keys
+.env
+*.env
+.env.*
+secret*
+
+# OS metadata files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# n8n temporary execution data or exports containing raw keys (if any)
+credentials.json
+*.log
